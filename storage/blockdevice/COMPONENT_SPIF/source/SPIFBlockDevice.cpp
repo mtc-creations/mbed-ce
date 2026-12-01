@@ -487,10 +487,8 @@ spif_bd_error SPIFBlockDevice::_spi_send_read_command(int read_inst, uint8_t *bu
         _spi.write(dummy_byte);
     }
 
-    // Read Data
-    for (bd_size_t i = 0; i < size; i++) {
-        buffer[i] = _spi.write(0);
-    }
+    // Read Data: one block transfer, not a per-byte write() (each locks/unlocks the SPI mutex: ~6.5 us/byte)
+    _spi.write(nullptr, 0, reinterpret_cast<char *>(buffer), static_cast<int>(size));
 
     _spi.deselect();
 
